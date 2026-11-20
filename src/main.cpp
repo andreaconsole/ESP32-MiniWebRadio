@@ -302,7 +302,7 @@ boolean defaultsettings() {
 
     s_volume.cur_volume = parseJson("\"volume\":").to_uint8();
     s_volume.volumeSteps = parseJson("\"volumeSteps\":").to_uint8();
-    s_volume.cur_volume = s_volume.volumeSteps / 2; // -AC- always start at mid volume
+    s_volume.cur_volume = s_volume.volumeSteps * 2/3; // -AC- always start at 66% volume
     s_volume.ringVolume = parseJson("\"ringVolume\":").to_uint8();
     s_volume.volumeAfterAlarm = parseJson("\"volumeAfterAlarm\":").to_uint8();
     s_bt_emitter.volume = parseJson("\"BTvolume\":").to_uint8();
