@@ -174,7 +174,7 @@ boolean FtpServer::userIdentity() {
     }
     if (strcmp(command, "USER") == 0) {
         if (strcmp(parameters, _FTP_USER.c_str()) == 0) {
-            sprintf(chbuf, "336 Username \"%s\" okay, need password", _FTP_USER.c_str());
+            sprintf(chbuf, "331 Username \"%s\" okay, need password", _FTP_USER.c_str()); //-AC- it was 336
             client.println(chbuf);
             strcpy(cwdName, "/");
             return true;
@@ -275,6 +275,10 @@ boolean FtpServer::processCommand() {
 
     else if (!strcmp(command, "PASV")) { //  PASV - Passive Connection management
         if (data.connected()) data.stop();
+        while (dataServer.hasClient()) {           // -AC- NEW: drop leftover connections from earlier attempts
+            WiFiClient stale = dataServer.accept();
+            stale.stop();
+        }
         dataIp = WiFi.localIP();
         dataPort = FTP_DATA_PORT_PASV;
 
@@ -374,6 +378,8 @@ boolean FtpServer::processCommand() {
                     nm++;
                     file = dir.openNextFile();
                 }
+                data.flush();                                           // -AC- NEW: push everything out first
+                data.stop();                                            // -AC- NEW: close data connection before 226
                 client.println("226 " + String(nm) + " matches total");
             }
             data.stop();
@@ -406,6 +412,8 @@ boolean FtpServer::processCommand() {
                     nm++;
                     file = dir.openNextFile();
                 }
+                data.flush();                                           // -AC- NEW: push everything out first
+                data.stop();                                            // -AC- NEW: close data connection before 226
                 client.println("226-options: -a -l");
                 client.println("226 " + String(nm) + " matches total");
             }
@@ -430,6 +438,8 @@ boolean FtpServer::processCommand() {
                     nm++;
                     file = dir.openNextFile();
                 }
+                data.flush();                                           // -AC- NEW: push everything out first
+                data.stop();                                            // -AC- NEW: close data connection before 226
                 client.println("226 " + String(nm) + " matches total");
             }
             data.stop();
