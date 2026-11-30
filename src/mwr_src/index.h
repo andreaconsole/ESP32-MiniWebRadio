@@ -921,7 +921,8 @@ function connect() {
             socket.send("get_timeAnnouncement");
             socket.send("get_tone");
             socket.send("get_networks");
-            socket.send("change_state=" + "RADIO");
+            //socket.send("change_state=" + "RADIO"); // -AC- I don't want that
+            socket.send("get_state"); // -AC- to make sure the web inteface knowledge of the current state is up to date
             socket.send("get_sleepMode");
             socket.send('KCX_BT_getPower');   // sync the landing-page Bluetooth toggle
 

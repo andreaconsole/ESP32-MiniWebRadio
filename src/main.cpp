@@ -3772,12 +3772,12 @@ void WEBSRV_onCommand(ps_ptr<char> cmd, ps_ptr<char> param, ps_ptr<char> arg){  
 
     CMD_EQUALS("get_timeZoneName"){     webSrv.reply(s_TZName, webSrv.TEXT); return;}
 
-    CMD_EQUALS("change_state"){         if (param != "BLUETOOTH") muteChanged(false, false);   // -AC- unmute for any non-BT function
-                                        if     (param == "RADIO"       && s_state != RADIO)       { changeState(RADIO, 0); return; }
-                                        else if(param == "PLAYER"      && s_state != PLAYER)      { stopSong(); changeState(PLAYER, 0); return; }
-                                        else if(param == "DLNA"        && s_state != DLNA)        { stopSong(); changeState(DLNA, 0);   return; }
-                                        else if(param == "BLUETOOTH"   && s_state != BLUETOOTH)   { changeState(BLUETOOTH, 0); return; }
-                                        else if(param == "IR_SETTINGS" && s_state != IR_SETTINGS) { changeState(IR_SETTINGS, 0); return; }
+    CMD_EQUALS("change_state"){         // -AC- unmute for any state change when the destination is not BT
+                                        if     (param == "RADIO"       && s_state != RADIO)       { muteChanged(false, false);             changeState(RADIO, 0); return; }
+                                        else if(param == "PLAYER"      && s_state != PLAYER)      { muteChanged(false, false); stopSong(); changeState(PLAYER, 0); return; }
+                                        else if(param == "DLNA"        && s_state != DLNA)        { muteChanged(false, false); stopSong(); changeState(DLNA, 0);   return; }
+                                        else if(param == "BLUETOOTH"   && s_state != BLUETOOTH)   {                                        changeState(BLUETOOTH, 0); return; }
+                                        else if(param == "IR_SETTINGS" && s_state != IR_SETTINGS) { muteChanged(false, false);             changeState(IR_SETTINGS, 0); return; }
                                         else return; }
 
     CMD_EQUALS("stopfile"){             if(!s_f_isFSConnected && !s_f_isWebConnected) {webSrv.send("resumefile=", "There is no audio file active"); return;}
