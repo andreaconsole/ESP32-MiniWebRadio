@@ -743,7 +743,7 @@ bool connectToWiFi() {
     pref.putString("wifiStr0", line.c_get());
     WiFi.mode(WIFI_STA);
     WiFi.setSleep(false); //-AC- prevent WiFi sleep-related problems
-    WiFi.setTxPower(WIFI_POWER_19_5dBm);  // -AC- Maximize output transmit power
+    WiFi.setTxPower(WIFI_POWER_15dBm);  // -AC- Max output transmit power could be an issue
 
     for (int i = 0; i < 6; i++) {
         line.clear(); // Move this line outside the switch statement
@@ -795,20 +795,11 @@ bool connectToWiFi() {
     wifiMulti.setStrictMode(false); // Allow opportunistic connections while maintaining known APs in priority
     printfln(s_tag.wifi_info, ANSI_ESC_GREEN "Connecting WiFi...");
 
-    wifiMulti.run();
-    int i = 0;
-    while (WiFi.status() != WL_CONNECTED) {
-        vTaskDelay(1000);
-        i++;
-        if (i > 10) break; // max 20s
-    }
-    for (int attempt = 0; attempt < 3; attempt++) {
-        wifiMulti.run();
-        int i = 0;
-        while (WiFi.status() != WL_CONNECTED && i < 20) { vTaskDelay(1000); i++; }
-        if (WiFi.status() == WL_CONNECTED) break;
-        printfln(s_tag.wifi_info, ANSI_ESC_YELLOW "Connect attempt {} failed, status={}", attempt + 1, (int)WiFi.status());
-        WiFi.disconnect(false, false);
+    const uint32_t start = millis();
+    int attempt = 0;
+    while (wifiMulti.run(10000) != WL_CONNECTED && millis() - start < 60000) {
+        printfln(s_tag.wifi_info, ANSI_ESC_YELLOW "Attempt {} failed, status={}, after {} ms",
+                 ++attempt, (int)WiFi.status(), millis() - start);
         vTaskDelay(pdMS_TO_TICKS(500));
     }
     if (WiFi.status() != WL_CONNECTED) {
@@ -1943,16 +1934,16 @@ void changeState(int8_t state, int8_t subState) {
 
     s_f_volBarVisible = false;
     if (state != RADIO) { dispFooter.updateFlag(""); }
-
+    // -AC- leaving Bluetooth for ANY state: route audio back to the ESP and unmute
+    if (newState && s_state == BLUETOOTH && state != BLUETOOTH) {
+        if (AUDIO_SWITCH >= 0) digitalWrite(AUDIO_SWITCH, HIGH);   // back to ESP audio
+        muteChanged(false, false);                                  // non persistent
+    }
     switch (state) {
         case RADIO: {
             if (AUDIO_SWITCH >= 0) digitalWrite(AUDIO_SWITCH, HIGH);  // -AC- switch to RADIO
-            // -AC- Unmute when returning from Bluetooth
-            if (newState && s_state == BLUETOOTH) {
-                // -AC- Unmute when returning from Bluetooth
-                muteChanged(false, false); //-AC- non persistent
-            }
-            
+            // -AC- Unmute when returning from any state to RADIO, but only if not muted by the user
+                        
             if (newState) {
                 txt_RA_staName.setText("");
                 txt_RA_staName.show();
@@ -3853,10 +3844,22 @@ void WEBSRV_onCommand(ps_ptr<char> cmd, ps_ptr<char> param, ps_ptr<char> arg){  
                                         SD_playFile(param);
                                         return;}
 
-    CMD_EQUALS("SD_playAllFiles"){      stopSong();
-                                        webSrv.send("SD_playFolder=", param);                                                                                      // via websocket
-                                        printfln(s_tag.webserver, "Play Folder" ANSI_ESC_YELLOW "\"{}\"", param);
+    
+    CMD_EQUALS("SD_playAllFiles"){      stopSong();                      // alphabetical
+                                        webSrv.send("SD_playFolder=", param);
+                                        printfln(s_tag.webserver, "Play Folder (A-Z) " ANSI_ESC_YELLOW "\"{}\"", param);
                                         if(playlist.create_playlist_from_SD_folder(param)){
+                                            playlist.sort_alphabetical();
+                                            s_f_playlistEnabled = true;
+                                            s_subState_player = 1;
+                                        }
+                                        return;}
+
+    CMD_EQUALS("SD_playAllRandom"){     stopSong();                      // NEW: shuffle
+                                        webSrv.send("SD_playFolder=", param);
+                                        printfln(s_tag.webserver, "Play Folder (random) " ANSI_ESC_YELLOW "\"{}\"", param);
+                                        if(playlist.create_playlist_from_SD_folder(param)){
+                                            playlist.sort_random();
                                             s_f_playlistEnabled = true;
                                             s_subState_player = 1;
                                         }

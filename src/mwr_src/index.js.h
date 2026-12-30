@@ -330,11 +330,17 @@ function audioPlayer_buildFileSystemTree(path) {
                 /* Play All */
                 if (node.data.directory){
                     items.play = {
-                        label: "Play All",
+                        label: "Play All (A–Z)",
                         action: function (x) {
-                            XmlHttpReq1("GET", "SD_playAllFiles?" +  encodeURIComponent(node.data.path), "playAll")
+                            XmlHttpReq1("GET", "SD_playAllFiles?" + encodeURIComponent(node.data.path), "playAll")
                         }
-                    }
+                    };
+                    items.playRandom = {
+                        label: "Play All (random)",
+                        action: function (x) {
+                            XmlHttpReq1("GET", "SD_playAllRandom?" + encodeURIComponent(node.data.path), "playAll")
+                        }
+                    };
                 };
                 /* New Folder */
                 if (node.data.directory) {
