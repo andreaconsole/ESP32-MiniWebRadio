@@ -1,12 +1,12 @@
 # ESP32-S3-MiniWebRadio V4
 
-Original concept
-
+Original concept:
 <img width="800" height="533" alt="image" src="https://github.com/user-attachments/assets/ee8d7844-5148-45a7-95da-ccee50c98f8f" />
 
-Final device
+Final device:
+<img width="800" height="600" alt="radio_small" src="https://github.com/user-attachments/assets/9f3af98b-89a9-4c6b-aa46-29a7dc6ccad0" />
 
-<img width="800" height="432" alt="example2" src="https://github.com/user-attachments/assets/eb50ab85-3a70-4da3-bc42-3b7172691d74" />
+
 
 **My personal version of the beautiful miniwebradio by schreibfaul1, with minimal adaptations in the look and behaviour**
 
