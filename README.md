@@ -1,3 +1,7 @@
+
+
+
+
 # ESP32-S3-MiniWebRadio V4
 
 Original concept:
@@ -5,6 +9,9 @@ Original concept:
 
 Final device:
 <img width="800" height="600" alt="radio_small" src="https://github.com/user-attachments/assets/9f3af98b-89a9-4c6b-aa46-29a7dc6ccad0" />
+<p align="center" width="100%">
+<video src="https://github.com/user-attachments/assets/ffb60d31-930f-47ad-a6e6-1d264c1bbd87" width="80%" controls></video>
+</p>
 
 
 
